@@ -156,7 +156,13 @@ async function handleRecordingSaved(id) {
 
 async function handleCaptureVisible() {
   try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    
+    // Brief delay to ensure popup is closed before snap
+    await new Promise(r => setTimeout(r, 400));
+
     const dataUrl = await chrome.tabs.captureVisibleTab(null, { format: 'png' });
+    
     const response = await fetch(dataUrl);
     const blob = await response.blob();
     const id = crypto.randomUUID();
@@ -174,38 +180,74 @@ async function handleCaptureVisible() {
 }
 
 async function handleCaptureFullPage() {
+  let activeTabId = null;
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab) throw new Error('No active tab');
+    activeTabId = tab.id;
 
-    // 1. Get dimensions
-    const dimensions = await chrome.tabs.sendMessage(tab.id, { type: 'GET_PAGE_DIMENSIONS' });
+    // Check restricted pages
+    if (tab.url.startsWith('chrome://') || tab.url.startsWith('edge://') || tab.url.startsWith('https://chrome.google.com')) {
+      throw new Error('Full page capture is not supported on this page.');
+    }
+
+    // Show feedback overlay
+    await safeSendMessage(activeTabId, { type: 'SHOW_OVERLAY' });
+
+    // 1. Ensure offscreen is ready EARLY
+    await setupOffscreenDocument();
+
+    // 2. Get dimensions
+    const dimensions = await safeSendMessage(activeTabId, { type: 'GET_PAGE_DIMENSIONS' });
+    const { height, viewportHeight } = dimensions;
     
     const images = [];
     let currentY = 0;
 
-    // 2. Scroll and capture loop
-    while (currentY < dimensions.height) {
-      await chrome.tabs.sendMessage(tab.id, { type: 'SCROLL_TO', y: currentY });
-      // Wait for scroll to settle and respect quota (Chrome limit is often 2 per second)
+    // 3. Scroll and capture loop
+    while (currentY < height) {
+      // Handle the last segment overlap
+      const scrollY = Math.min(currentY, height - viewportHeight);
+      
+      await safeSendMessage(activeTabId, { type: 'SCROLL_TO', y: scrollY });
+      
+      // Update progress in overlay
+      const progress = Math.min(((scrollY + viewportHeight) / height) * 100, 95);
+      await safeSendMessage(activeTabId, { 
+        type: 'UPDATE_OVERLAY', 
+        progress,
+        text: `Scrolling... ${Math.round(progress)}%` 
+      });
+
+      // Wait for scroll to settle and respect quota
       await new Promise(r => setTimeout(r, 800));
       
       const dataUrl = await chrome.tabs.captureVisibleTab(null, { format: 'png' });
-      images.push({ y: currentY, dataUrl });
+      images.push({ y: scrollY, dataUrl });
       
-      currentY += dimensions.viewportHeight;
+      if (currentY + viewportHeight >= height) break;
+      currentY += viewportHeight;
     }
 
-    // 3. Reset scroll
-    await chrome.tabs.sendMessage(tab.id, { type: 'SCROLL_TO', y: 0 });
+    // 4. Final Processing State
+    await safeSendMessage(activeTabId, { 
+      type: 'UPDATE_OVERLAY', 
+      progress: 98,
+      text: 'Stitching images...' 
+    });
 
-    // 4. Send to offscreen for stitching
-    await setupOffscreenDocument();
+    // 5. Reset scroll
+    await safeSendMessage(activeTabId, { type: 'SCROLL_TO', y: 0 });
+
+    // 6. Send to offscreen for stitching
     const response = await chrome.runtime.sendMessage({
       type: 'STITCH_IMAGES',
       images,
       dimensions
     });
+
+    // Hide overlay
+    await safeSendMessage(activeTabId, { type: 'HIDE_OVERLAY' });
 
     if (response && response.success) {
       chrome.tabs.create({ url: `src/dashboard/dashboard.html?id=${response.id}` });
@@ -215,6 +257,31 @@ async function handleCaptureFullPage() {
     }
   } catch (error) {
     console.error('Full page capture failed:', error);
+    if (activeTabId) {
+      try { await chrome.tabs.sendMessage(activeTabId, { type: 'HIDE_OVERLAY' }); } catch (e) {}
+    }
     return { success: false, error: error.message };
+  }
+}
+
+/**
+ * Robustly send a message to a tab, injecting the content script if needed.
+ */
+async function safeSendMessage(tabId, message) {
+  try {
+    return await chrome.tabs.sendMessage(tabId, message);
+  } catch (e) {
+    if (e.message.includes('Could not establish connection') || e.message.includes('Receiving end does not exist')) {
+      // Content script is missing. Inject the loader which will import the real content script.
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        files: ['content-loader.js']
+      });
+      // Allow more time for the asynchronous ESM chunk to load and register listeners
+      await new Promise(r => setTimeout(r, 800));
+      // Try again
+      return await chrome.tabs.sendMessage(tabId, message);
+    }
+    throw e;
   }
 }

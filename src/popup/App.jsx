@@ -10,6 +10,7 @@ export default function App() {
   const [micEnabled, setMicEnabled] = useState(true);
   const [cameraEnabled, setCameraEnabled] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
+  const [countdown, setCountdown] = useState(null);
 
   useEffect(() => {
     initSync();
@@ -34,8 +35,21 @@ export default function App() {
   };
 
   const handleScreenshot = (type) => {
-    chrome.runtime.sendMessage({ type: type === 'visible' ? ACTIONS.CAPTURE_VISIBLE : ACTIONS.CAPTURE_FULL_PAGE });
-    window.close();
+    let count = 3;
+    setCountdown(count);
+    
+    const interval = setInterval(() => {
+      count -= 1;
+      if (count > 0) {
+        setCountdown(count);
+      } else {
+        clearInterval(interval);
+        chrome.runtime.sendMessage({ 
+          type: type === 'visible' ? ACTIONS.CAPTURE_VISIBLE : ACTIONS.CAPTURE_FULL_PAGE 
+        });
+        window.close();
+      }
+    }, 1000);
   };
 
   const handleStop = () => {
@@ -71,6 +85,23 @@ export default function App() {
             <Square size={18} fill="currentColor" /> Stop Recording
           </button>
         </motion.div>
+      </div>
+    );
+  }
+
+  if (countdown !== null) {
+    return (
+      <div className="flex flex-col h-full bg-background p-6 items-center justify-center relative overflow-hidden">
+        <div className="absolute w-[300px] h-[300px] bg-violet-500/20 blur-[100px] rounded-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+        <motion.div 
+          initial={{ scale: 0.5, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          key={countdown}
+          className="relative z-10 text-8xl font-black text-white"
+        >
+          {countdown}
+        </motion.div>
+        <p className="mt-8 text-slate-400 font-medium animate-pulse">Preparing capture...</p>
       </div>
     );
   }
