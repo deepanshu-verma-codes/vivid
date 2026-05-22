@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Download, Trash2, Video, Search, Play, FileVideo, Clock, Calendar, ExternalLink, Camera, Zap, Mic, Check, AlertCircle, Loader2 } from 'lucide-react';
+import { Download, Trash2, Video, Search, Play, FileVideo, Clock, Calendar, ExternalLink, Camera, Aperture, Mic, Check, AlertCircle, Loader2 } from 'lucide-react';
 import { getRecordings, getRecordingBlob, deleteRecording } from '../services/db';
+import logo from '../assets/icon.png';
 
 export default function App() {
   const [recordings, setRecordings] = useState([]);
@@ -137,8 +138,8 @@ export default function App() {
     return (
       <div className="min-h-screen bg-[#0f1115] text-slate-100 flex flex-col items-center justify-center relative overflow-hidden px-6 font-sans">
         {/* Ambient background glows */}
-        <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-violet-500/10 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none" />
 
         {/* Animated card container */}
         <motion.div
@@ -220,7 +221,7 @@ export default function App() {
                   Permissions Blocked
                 </h2>
                 <p className="text-slate-400 text-sm mb-6">
-                  Vivid is blocked from accessing your microphone or camera. Please follow these steps to enable it:
+                  SnapStream is blocked from accessing your microphone or camera. Please follow these steps to enable it:
                 </p>
 
                 {/* Glassmorphic step guide */}
@@ -242,7 +243,7 @@ export default function App() {
                 {/* Try Again button */}
                 <button
                   onClick={handleRequestMic}
-                  className="flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 text-white rounded-2xl font-semibold text-base transition-all shadow-xl shadow-indigo-500/20 active:scale-[0.98]"
+                  className="flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-700 hover:from-cyan-600 hover:to-blue-800 text-white rounded-2xl font-semibold text-base transition-all shadow-xl shadow-blue-600/20 active:scale-[0.98]"
                 >
                   Try Again
                 </button>
@@ -256,20 +257,22 @@ export default function App() {
                 className="flex flex-col items-center"
               >
                 {/* Badge */}
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs font-semibold tracking-wider uppercase text-violet-300 mb-6">
-                  <Zap size={12} className="text-violet-400" /> Media Integration
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs font-semibold tracking-wider uppercase text-cyan-300 mb-6">
+                  <div className="w-3 h-3 flex items-center justify-center">
+                    <img src={logo} alt="" className="w-full h-full object-contain" />
+                  </div> Media Integration
                 </div>
 
                 {/* Animated Pulsing Icon */}
                 <div className="relative mb-8">
-                  <div className="w-20 h-20 bg-gradient-to-tr from-violet-500 to-indigo-500 rounded-3xl flex items-center justify-center shadow-lg shadow-violet-500/30 relative z-10">
+                  <div className="w-20 h-20 bg-gradient-to-tr from-cyan-500 to-blue-600 rounded-3xl flex items-center justify-center shadow-lg shadow-blue-500/30 relative z-10">
                     <Mic size={36} className="text-white" />
                   </div>
                   {/* Outer rings */}
                   {[1, 2].map((i) => (
                     <motion.div
                       key={i}
-                      className="absolute inset-0 bg-violet-500/20 rounded-3xl -z-10"
+                      className="absolute inset-0 bg-blue-500/20 rounded-3xl -z-10"
                       animate={{
                         scale: [1, 1.45, 1],
                         opacity: [0.6, 0, 0.6]
@@ -288,14 +291,14 @@ export default function App() {
                   Enable Mic & Camera
                 </h2>
                 <p className="text-slate-400 text-sm leading-relaxed mb-8 max-w-xs">
-                  To capture crystal-clear voiceovers and show your webcam preview along with your screen recordings, Vivid needs permission to access your microphone and camera.
+                  To capture crystal-clear voiceovers and show your webcam preview along with your screen recordings, SnapStream needs permission to access your microphone and camera.
                 </p>
 
                 {/* Call To Action */}
                 <button
                   onClick={handleRequestMic}
                   disabled={micStatus === 'requesting'}
-                  className="flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 disabled:from-violet-500/50 disabled:to-indigo-600/50 disabled:cursor-not-allowed text-white rounded-2xl font-semibold text-base transition-all shadow-xl shadow-indigo-500/20 active:scale-[0.98]"
+                  className="flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-700 hover:from-cyan-600 hover:to-blue-800 disabled:from-cyan-500/50 disabled:to-blue-700/50 disabled:cursor-not-allowed text-white rounded-2xl font-semibold text-base transition-all shadow-xl shadow-blue-600/20 active:scale-[0.98]"
                 >
                   {micStatus === 'requesting' ? (
                     <>
@@ -324,10 +327,10 @@ export default function App() {
       <nav className="border-b border-white/5 bg-surface/50 backdrop-blur-lg sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-gradient-to-tr from-violet-500 to-indigo-500 rounded-lg flex items-center justify-center shadow-lg shadow-violet-500/20">
-              <Zap size={18} className="text-white" fill="currentColor" />
+            <div className="w-8 h-8 flex items-center justify-center">
+              <img src={logo} alt="SnapStream" className="w-full h-full object-contain" />
             </div>
-            <h1 className="text-lg font-semibold tracking-wide">Vivid Dashboard</h1>
+            <h1 className="text-lg font-semibold tracking-wide">SnapStream Dashboard</h1>
           </div>
           
           <div className="relative w-72">

@@ -1,6 +1,6 @@
-# Vivid - The Ultimate Capture & Recording Tool
+# SnapStream - The Ultimate Capture & Recording Tool
 
-Vivid is a premium, high-performance Chrome Extension designed for professionals who need seamless screen recording and powerful webpage capturing capabilities. Built with a modern tech stack and a focus on elegant UX, Vivid offers a stable, local-first experience for all your media capture needs.
+SnapStream is a premium, high-performance Chrome Extension designed for professionals who need seamless screen recording and powerful webpage capturing capabilities. Built with a modern tech stack and a focus on elegant UX, SnapStream offers a stable, local-first experience for all your media capture needs.
 
 ## Features
 
@@ -49,7 +49,7 @@ Vivid is a premium, high-performance Chrome Extension designed for professionals
 ## How to Use
 
 ### Recording
-1. Click the **Vivid** icon in your extension toolbar.
+1. Click the **SnapStream** icon in your extension toolbar.
 2. Ensure you are on the **Screen** tab.
 3. Toggle Microphone or Camera Preview as needed.
 4. Click **Start Recording** and choose the screen/window you wish to capture.
@@ -62,7 +62,7 @@ Vivid is a premium, high-performance Chrome Extension designed for professionals
 4. The extension will automatically handle the capture and open your dashboard.
 
 ### Managing Captures
-- Click the **Home** icon in the popup or wait for auto-redirection to open the **Vivid Dashboard**.
+- Click the **Home** icon in the popup or wait for auto-redirection to open the **SnapStream Dashboard**.
 - Toggle between **My Recordings** and **My Screenshots** to view your library.
 - Preview, download, or delete your captures directly from the dashboard.
 

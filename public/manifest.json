@@ -1,10 +1,22 @@
 {
   "manifest_version": 3,
-  "name": "Vivid",
+  "name": "SnapStream",
   "version": "1.0.0",
   "description": "Premium screen recording extension with elegant UX.",
+  "icons": {
+    "16": "assets/icon.png",
+    "32": "assets/icon.png",
+    "48": "assets/icon.png",
+    "128": "assets/icon.png"
+  },
   "action": {
-    "default_popup": "src/popup/popup.html"
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "assets/icon.png",
+      "32": "assets/icon.png",
+      "48": "assets/icon.png",
+      "128": "assets/icon.png"
+    }
   },
   "background": {
     "service_worker": "assets/background.js",

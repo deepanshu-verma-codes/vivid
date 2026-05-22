@@ -15,10 +15,10 @@ export const ACTIONS = {
 };
 
 export const STORAGE_KEYS = {
-  IS_RECORDING: 'lumina_is_recording',
-  IS_PAUSED: 'lumina_is_paused',
-  START_TIME: 'lumina_start_time',
-  PAUSED_DURATION: 'lumina_paused_duration',
-  LAST_PAUSE_TIME: 'lumina_last_pause_time',
-  CAMERA_ENABLED: 'lumina_camera_enabled'
+  IS_RECORDING: 'snapstream_is_recording',
+  IS_PAUSED: 'snapstream_is_paused',
+  START_TIME: 'snapstream_start_time',
+  PAUSED_DURATION: 'snapstream_paused_duration',
+  LAST_PAUSE_TIME: 'snapstream_last_pause_time',
+  CAMERA_ENABLED: 'snapstream_camera_enabled'
 };

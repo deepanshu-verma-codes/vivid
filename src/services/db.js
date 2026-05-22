@@ -1,6 +1,6 @@
 import { openDB } from 'idb';
 
-const DB_NAME = 'LuminaDB';
+const DB_NAME = 'SnapStreamDB';
 const DB_VERSION = 1;
 
 // Initialize IndexedDB

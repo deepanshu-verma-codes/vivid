@@ -25,4 +25,4 @@ After a recording stops, the user is immediately dropped into the Dashboard.
 - Downloading and deleting are frictionless 1-click actions.
 
 ### 4. Differentiators from Loom
-While Loom is excellent, it often relies on cloud uploads before a user can even preview what they recorded. Lumina provides a completely local, instantaneous feedback loop. For highly confidential or quick throwaway recordings, Lumina entirely bypasses the need for an account, cloud storage quotas, or upload waiting times.
+While Loom is excellent, it often relies on cloud uploads before a user can even preview what they recorded. SnapStream provides a completely local, instantaneous feedback loop. For highly confidential or quick throwaway recordings, SnapStream entirely bypasses the need for an account, cloud storage quotas, or upload waiting times.

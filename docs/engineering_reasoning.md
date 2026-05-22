@@ -5,14 +5,14 @@
 The primary challenge of building a Chrome Extension screen recorder in Manifest V3 is stability. In V3, background Service Workers are ephemeral and can be terminated by the browser at any time, destroying any active `MediaRecorder` instances and resulting in corrupted or lost recordings.
 
 ### 1. The Offscreen Document Engine
-To solve the ephemeral Service Worker problem, Lumina utilizes the **Offscreen Document API**. 
+To solve the ephemeral Service Worker problem, SnapStream utilizes the **Offscreen Document API**. 
 - The background script orchestrates the session by calling `chrome.desktopCapture.chooseDesktopMedia` to securely obtain a stream ID.
 - It then opens an invisible `offscreen.html` document and forwards the stream ID.
 - The offscreen document runs the `MediaRecorder` API. Because it is a DOM environment tied to active media recording, Chrome will **not** terminate it while recording is active. This guarantees the recording survives tab switching, popup closures, and background service worker idling.
 
 ### 2. Progressive IndexedDB Storage
 Storing massive video Blobs in RAM is a critical mistake in extension development. A 2-hour recording will crash the extension due to memory limits.
-- Lumina configures the `MediaRecorder` to emit chunks every 1000ms (`mediaRecorder.start(1000)`).
+- SnapStream configures the `MediaRecorder` to emit chunks every 1000ms (`mediaRecorder.start(1000)`).
 - As each chunk arrives, it is immediately flushed to **IndexedDB** using the `idb` wrapper.
 - This results in a virtually infinite recording limit, bounded only by the user's hard drive space. It also provides crash resilience; if the browser dies, the chunks are already saved and can be recovered.
 

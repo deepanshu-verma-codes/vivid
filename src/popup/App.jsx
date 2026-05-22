@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Monitor, Camera, Video, Mic, Home, Play, Square, Loader2, Crop, Maximize, Zap } from 'lucide-react';
+import { Monitor, Camera, Video, Mic, Home, Play, Square, Loader2, Crop, Maximize, Aperture } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { ACTIONS } from '../utils/constants';
+import logo from '../assets/icon.png';
 
 export default function App() {
   const { isRecording, initSync } = useStore();
@@ -122,10 +123,10 @@ export default function App() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-gradient-to-tr from-violet-500 to-indigo-500 rounded-lg flex items-center justify-center shadow-lg shadow-violet-500/20">
-            <Zap size={18} className="text-white" fill="currentColor" />
+          <div className="w-8 h-8 flex items-center justify-center">
+            <img src={logo} alt="SnapStream" className="w-full h-full object-contain" />
           </div>
-          <h1 className="font-semibold tracking-wide">Vivid</h1>
+          <h1 className="font-semibold tracking-wide">SnapStream</h1>
         </div>
         <button onClick={openDashboard} className="p-2 hover:bg-white/5 rounded-full transition-colors text-slate-400 hover:text-white">
           <Home size={20} />
