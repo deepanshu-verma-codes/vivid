@@ -28,7 +28,7 @@ SnapStream is a premium, high-performance Chrome Extension designed for professi
 
 1. **Clone the Repository:**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/deepanshu-verma-codes/snap-stream.git
    ```
 2. **Install Dependencies:**
    ```bash
