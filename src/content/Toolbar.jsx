@@ -1,14 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Pause, Play, Square, Mic, MicOff, Camera, Video, GripVertical } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Pause, Play, Square, Mic, MicOff, Camera, Video, GripVertical, Trash2 } from 'lucide-react';
 import { useStore } from '../store/useStore';
-import { ACTIONS } from '../utils/constants';
+import { ACTIONS, STORAGE_KEYS } from '../utils/constants';
 
 export default function Toolbar() {
-  const { isPaused, startTime, pausedDuration } = useStore();
+  const { isPaused, startTime, pausedDuration, cameraEnabled } = useStore();
   const [elapsed, setElapsed] = useState(0);
   const [isMinimized, setIsMinimized] = useState(false);
   const [micEnabled, setMicEnabled] = useState(true);
+
+  const handleToggleCamera = () => {
+    chrome.storage.local.set({ [STORAGE_KEYS.CAMERA_ENABLED]: !cameraEnabled });
+  };
+
+  const handleToggleMic = () => {
+    const nextState = !micEnabled;
+    setMicEnabled(nextState);
+    chrome.runtime.sendMessage({ 
+      type: ACTIONS.TOGGLE_MIC, 
+      enabled: nextState 
+    });
+  };
   
   useEffect(() => {
     let interval;
@@ -29,6 +42,10 @@ export default function Toolbar() {
 
   const handleStop = () => {
     chrome.runtime.sendMessage({ type: ACTIONS.STOP_RECORDING });
+  };
+
+  const handleCancel = () => {
+    chrome.runtime.sendMessage({ type: ACTIONS.CANCEL_RECORDING });
   };
 
   const handlePauseResume = () => {
@@ -60,36 +77,26 @@ export default function Toolbar() {
 
       <div className="w-[1px] h-8 bg-white/10 mx-1" />
 
-      <AnimatePresence mode="popLayout">
-        {!isMinimized && (
-          <motion.div 
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 'auto', opacity: 1 }}
-            exit={{ width: 0, opacity: 0 }}
-            className="flex items-center gap-2 overflow-hidden"
-          >
-            <ToolbarButton 
-              icon={isPaused ? <Play size={18} /> : <Pause size={18} />} 
-              onClick={handlePauseResume}
-              tooltip={isPaused ? "Resume" : "Pause"}
-              variant="secondary"
-            />
-            <ToolbarButton 
-              icon={micEnabled ? <Mic size={18} /> : <MicOff size={18} />} 
-              onClick={() => setMicEnabled(!micEnabled)}
-              tooltip={micEnabled ? "Mute Mic" : "Unmute Mic"}
-              variant={micEnabled ? "secondary" : "danger"}
-            />
-            {/* Camera toggle mock for UI completeness */}
-            <ToolbarButton 
-              icon={<Camera size={18} />} 
-              onClick={() => {}}
-              tooltip="Toggle Camera"
-              variant="secondary"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className="flex items-center gap-2">
+        <ToolbarButton 
+          icon={isPaused ? <Play size={18} /> : <Pause size={18} />} 
+          onClick={handlePauseResume}
+          tooltip={isPaused ? "Resume" : "Pause"}
+          variant="secondary"
+        />
+        <ToolbarButton 
+          icon={micEnabled ? <Mic size={18} /> : <MicOff size={18} />} 
+          onClick={handleToggleMic}
+          tooltip={micEnabled ? "Mute Mic" : "Unmute Mic"}
+          variant={micEnabled ? "secondary" : "danger"}
+        />
+        <ToolbarButton 
+          icon={<Video size={18} />} 
+          onClick={handleToggleCamera}
+          tooltip={cameraEnabled ? "Turn Off Camera" : "Turn On Camera"}
+          variant={cameraEnabled ? "primary" : "secondary"}
+        />
+      </div>
 
       <div className="w-[1px] h-8 bg-white/10 mx-1" />
 
@@ -100,12 +107,20 @@ export default function Toolbar() {
         variant="danger"
         className="rounded-full !p-3"
       />
+
+      <ToolbarButton 
+        icon={<Trash2 size={16} />} 
+        onClick={handleCancel}
+        tooltip="Cancel Recording"
+        variant="danger"
+        className="rounded-full !p-3"
+      />
     </motion.div>
   );
 }
 
-function ToolbarButton({ icon, onClick, variant = 'primary', className = '' }) {
-  const baseClass = "p-2.5 rounded-full transition-all duration-200 flex items-center justify-center";
+function ToolbarButton({ icon, onClick, variant = 'primary', className = '', tooltip = '' }) {
+  const baseClass = "p-2.5 rounded-full transition-all duration-200 flex items-center justify-center cursor-pointer";
   const variants = {
     primary: "bg-primary hover:bg-primary-hover text-white",
     secondary: "bg-white/5 hover:bg-white/15 text-slate-200",
@@ -113,7 +128,11 @@ function ToolbarButton({ icon, onClick, variant = 'primary', className = '' }) {
   };
 
   return (
-    <button onClick={onClick} className={`${baseClass} ${variants[variant]} ${className}`}>
+    <button 
+      onClick={onClick} 
+      className={`${baseClass} ${variants[variant]} ${className}`}
+      title={tooltip}
+    >
       {icon}
     </button>
   );
