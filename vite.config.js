@@ -13,7 +13,8 @@ export default defineConfig({
         dashboard: resolve(__dirname, 'src/dashboard/dashboard.html'),
         offscreen: resolve(__dirname, 'src/offscreen/offscreen.html'),
         background: resolve(__dirname, 'src/background/index.js'),
-        content: resolve(__dirname, 'src/content/index.jsx')
+        content: resolve(__dirname, 'src/content/index.jsx'),
+        camera: resolve(__dirname, 'src/content/camera.html')
       },
       output: {
         entryFileNames: 'assets/[name].js',

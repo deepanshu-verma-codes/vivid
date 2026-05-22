@@ -7,13 +7,18 @@ export const ACTIONS = {
   OFFSCREEN_STOP: 'OFFSCREEN_STOP',
   RECORDING_SAVED: 'RECORDING_SAVED',
   CAPTURE_VISIBLE: 'CAPTURE_VISIBLE',
-  CAPTURE_FULL_PAGE: 'CAPTURE_FULL_PAGE'
+  CAPTURE_FULL_PAGE: 'CAPTURE_FULL_PAGE',
+  CAPTURE_CUSTOM: 'CAPTURE_CUSTOM',
+  TOGGLE_CAMERA: 'TOGGLE_CAMERA',
+  TOGGLE_MIC: 'TOGGLE_MIC',
+  CANCEL_RECORDING: 'CANCEL_RECORDING'
 };
 
 export const STORAGE_KEYS = {
-  IS_RECORDING: 'lumina_is_recording',
-  IS_PAUSED: 'lumina_is_paused',
-  START_TIME: 'lumina_start_time',
-  PAUSED_DURATION: 'lumina_paused_duration',
-  LAST_PAUSE_TIME: 'lumina_last_pause_time'
+  IS_RECORDING: 'snapstream_is_recording',
+  IS_PAUSED: 'snapstream_is_paused',
+  START_TIME: 'snapstream_start_time',
+  PAUSED_DURATION: 'snapstream_paused_duration',
+  LAST_PAUSE_TIME: 'snapstream_last_pause_time',
+  CAMERA_ENABLED: 'snapstream_camera_enabled'
 };

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Monitor, Camera, Video, Mic, Home, Play, Square, Loader2, Crop, Maximize, Zap } from 'lucide-react';
+import { Monitor, Camera, Video, Mic, Home, Play, Square, Loader2, Crop, Maximize, Aperture } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { ACTIONS } from '../utils/constants';
+import logo from '../assets/icon.png';
 
 export default function App() {
   const { isRecording, initSync } = useStore();
@@ -13,9 +14,49 @@ export default function App() {
 
   useEffect(() => {
     initSync();
+    
+    // Check if microphone permission is already blocked/denied
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'microphone' })
+        .then((permissionStatus) => {
+          if (permissionStatus.state === 'granted') {
+            setMicEnabled(true);
+          } else {
+            setMicEnabled(false);
+          }
+          
+          permissionStatus.onchange = () => {
+            if (permissionStatus.state === 'granted') {
+              setMicEnabled(true);
+            } else {
+              setMicEnabled(false);
+            }
+          };
+        })
+        .catch(err => {
+          console.warn('navigator.permissions.query failed:', err);
+        });
+
+      // Check if camera permission is already blocked/denied
+      navigator.permissions.query({ name: 'camera' })
+        .then((permissionStatus) => {
+          if (permissionStatus.state !== 'granted') {
+            setCameraEnabled(false);
+          }
+          
+          permissionStatus.onchange = () => {
+            if (permissionStatus.state !== 'granted') {
+              setCameraEnabled(false);
+            }
+          };
+        })
+        .catch(err => {
+          console.warn('navigator.permissions.query for camera failed:', err);
+        });
+    }
   }, [initSync]);
 
-  const handleStart = async () => {
+  const handleStart = () => {
     setIsStarting(true);
     
     const config = {
@@ -25,16 +66,16 @@ export default function App() {
       systemAudio: true
     };
 
-    chrome.runtime.sendMessage({ type: ACTIONS.START_RECORDING, config }, (response) => {
-      setIsStarting(false);
-      if (response && response.success) {
-        window.close();
-      }
-    });
+    chrome.runtime.sendMessage({ type: ACTIONS.START_RECORDING, config });
+    window.close();
   };
 
   const handleScreenshot = (type) => {
-    chrome.runtime.sendMessage({ type: type === 'visible' ? ACTIONS.CAPTURE_VISIBLE : ACTIONS.CAPTURE_FULL_PAGE });
+    let actionType = ACTIONS.CAPTURE_VISIBLE;
+    if (type === 'full') actionType = ACTIONS.CAPTURE_FULL_PAGE;
+    else if (type === 'custom') actionType = ACTIONS.CAPTURE_CUSTOM;
+
+    chrome.runtime.sendMessage({ type: actionType });
     window.close();
   };
 
@@ -75,15 +116,17 @@ export default function App() {
     );
   }
 
+
+
   return (
     <div className="flex flex-col h-full bg-background p-5">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-gradient-to-tr from-violet-500 to-indigo-500 rounded-lg flex items-center justify-center shadow-lg shadow-violet-500/20">
-            <Zap size={18} className="text-white" fill="currentColor" />
+          <div className="w-8 h-8 flex items-center justify-center">
+            <img src={logo} alt="SnapStream" className="w-full h-full object-contain" />
           </div>
-          <h1 className="font-semibold tracking-wide">Vivid</h1>
+          <h1 className="font-semibold tracking-wide">SnapStream</h1>
         </div>
         <button onClick={openDashboard} className="p-2 hover:bg-white/5 rounded-full transition-colors text-slate-400 hover:text-white">
           <Home size={20} />
@@ -104,13 +147,59 @@ export default function App() {
               icon={<Mic size={18} />} 
               label="Microphone" 
               active={micEnabled} 
-              onChange={setMicEnabled} 
+              onChange={async (checked) => {
+                if (checked) {
+                  if (navigator.permissions && navigator.permissions.query) {
+                    try {
+                      const status = await navigator.permissions.query({ name: 'microphone' });
+                      if (status.state === 'granted') {
+                        setMicEnabled(true);
+                      } else {
+                        // Open the permission tab and close the popup
+                        chrome.tabs.create({ url: 'src/dashboard/dashboard.html?action=request-mic' });
+                        window.close();
+                      }
+                    } catch (e) {
+                      chrome.tabs.create({ url: 'src/dashboard/dashboard.html?action=request-mic' });
+                      window.close();
+                    }
+                  } else {
+                    chrome.tabs.create({ url: 'src/dashboard/dashboard.html?action=request-mic' });
+                    window.close();
+                  }
+                } else {
+                  setMicEnabled(false);
+                }
+              }} 
             />
             <ToggleItem 
               icon={<Video size={18} />} 
               label="Camera Preview" 
               active={cameraEnabled} 
-              onChange={setCameraEnabled} 
+              onChange={async (checked) => {
+                if (checked) {
+                  if (navigator.permissions && navigator.permissions.query) {
+                    try {
+                      const status = await navigator.permissions.query({ name: 'camera' });
+                      if (status.state === 'granted') {
+                        setCameraEnabled(true);
+                      } else {
+                        // Open the permission tab and close the popup
+                        chrome.tabs.create({ url: 'src/dashboard/dashboard.html?action=request-mic' });
+                        window.close();
+                      }
+                    } catch (e) {
+                      chrome.tabs.create({ url: 'src/dashboard/dashboard.html?action=request-mic' });
+                      window.close();
+                    }
+                  } else {
+                    chrome.tabs.create({ url: 'src/dashboard/dashboard.html?action=request-mic' });
+                    window.close();
+                  }
+                } else {
+                  setCameraEnabled(false);
+                }
+              }} 
             />
           </div>
 
@@ -132,11 +221,26 @@ export default function App() {
           >
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-white/5 text-slate-400 group-hover:bg-primary/20 group-hover:text-primary transition-colors">
-                <Crop size={20} />
+                <Camera size={20} />
               </div>
               <div className="text-left">
                 <p className="font-semibold text-sm text-slate-200">Visible Part</p>
                 <p className="text-xs text-slate-500">Capture current view</p>
+              </div>
+            </div>
+          </button>
+
+          <button 
+            onClick={() => handleScreenshot('custom')}
+            className="flex items-center justify-between p-4 w-full rounded-2xl bg-surface border border-white/5 hover:border-primary/50 transition-all group"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-white/5 text-slate-400 group-hover:bg-primary/20 group-hover:text-primary transition-colors">
+                <Crop size={20} />
+              </div>
+              <div className="text-left">
+                <p className="font-semibold text-sm text-slate-200">Selected Area</p>
+                <p className="text-xs text-slate-500">Capture a chosen region</p>
               </div>
             </div>
           </button>
